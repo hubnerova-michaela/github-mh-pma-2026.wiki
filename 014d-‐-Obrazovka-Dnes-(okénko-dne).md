@@ -126,7 +126,7 @@ Karty se zprůhledna vysunou zespodu. Stejná funkce se používá pro obsah dne
 ### Odkazy na Spotify, YouTube a video
 
 ```kotlin
-binding.btnSpotify.setOnClickListener { openLink(content.spotifyUrl) }
+binding.btnSpotify.setOnClickListener { openSpotify(content.spotifyUrl) }
 binding.btnYoutube.setOnClickListener { openLink(content.youtubeUrl) }
 binding.btnVideo.setOnClickListener { openLink(content.videoUrl) }
 ```
@@ -144,6 +144,27 @@ private fun openLink(url: String) {
 - **`ACTION_VIEW`** = „zobraz tohle“. Android sám vybere aplikaci, která odkaz umí otevřít: Spotify, YouTube, jinak prohlížeč.
 - **`try/catch`** – kdyby v telefonu nebyla žádná vhodná aplikace, místo pádu se ukáže Toast.
 - Dvě tlačítka vedle sebe mají `layout_width="0dp"` a `layout_weight="1"` → každé zabere polovinu řádku.
+
+### Spotify – odkaz `spotify:track:`
+
+Aplikace Spotify na některých zařízeních odkaz `https://open.spotify.com/track/...` jen otevře a písničku nenajde (zůstane černá obrazovka nebo domovská stránka). Proto má Spotify vlastní funkci:
+
+```kotlin
+private fun openSpotify(url: String) {
+    val trackId = url.substringAfter("/track/").substringBefore("?")
+    try {
+        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("spotify:track:$trackId")))
+    } catch (e: ActivityNotFoundException) {
+        // Spotify není nainstalované, otevře se webová verze
+        openLink(url)
+    }
+}
+```
+
+- V `AdventContent` zůstávají běžné webové odkazy, funkce si z nich jen vytáhne ID písničky.
+- **`substringAfter` / `substringBefore`** – vezme část textu mezi `/track/` a `?`, např. `4Z4mtsEziebLtaJbOc7efX`.
+- **`spotify:track:ID`** – vlastní formát odkazu Spotify, ten aplikace otevře rovnou na dané písničce.
+- Když Spotify v telefonu není, Android nenajde aplikaci pro `spotify:` → `ActivityNotFoundException` → otevře se původní webový odkaz v prohlížeči.
 
 ### Výzva dne (checkbox)
 
